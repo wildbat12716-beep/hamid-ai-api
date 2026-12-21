@@ -117,18 +117,18 @@
         <h3>اتصال به FreeLLMAPI</h3>
         <label class="field">
           <span>آدرس API</span>
-          <input id="setApiUrl" type="text" dir="ltr" spellcheck="false" placeholder="http://127.0.0.1:31415/v1">
-          <small>مسیر چت: <code dir="ltr">/chat/completions</code> به‌صورت خودکار به انتهای آدرس اضافه می‌شود.</small>
+          <input id="setApiUrl" type="text" dir="ltr" spellcheck="false" placeholder="https://api.example.com/v1">
+          <small>برای سایت آنلاین، آدرس API باید عمومی و دارای HTTPS باشد. مسیر چت  <code dir="ltr">/chat/completions</code> به‌صورت خودکار به انتهای آدرس اضافه می‌شود.</small>
         </label>
         <div class="field">
-          <span>کلیدهای API (تا ۱۰ کلید)</span>
+          <span>کلید API شخصی</span>
           <ul id="keyList" class="key-list"></ul>
           <div class="row">
-            <input id="setApiKey" type="password" dir="ltr" spellcheck="false" placeholder="کلید جدید (چند کلید را با فاصله/ویرگول/خط جدید جدا کنید)" autocomplete="new-password">
-            <button type="button" id="addKeyBtn" class="btn-ghost">افزودن</button>
+            <input id="setApiKey" type="password" dir="ltr" spellcheck="false" placeholder="کلید API خودت را وارد کن" autocomplete="new-password">
+            <button type="button" id="addKeyBtn" class="btn-ghost">ذخیره کلید</button>
             <button type="button" id="clearKeyBtn" class="btn-ghost danger">حذف همه</button>
           </div>
-          <small id="keyHint">کلیدها فقط در سرور (config.json) ذخیره می‌شوند. درخواست‌ها به‌صورت چرخشی بین کلیدها پخش می‌شود و اگر کلیدی خطای ۴۰۱/۴۰۳/۴۲۹ داد، خودکار کلید بعدی امتحان می‌شود.</small>
+          <small id="keyHint">کلید فقط در حافظهٔ مرورگر همین دستگاه ذخیره می‌شود و به فایل مشترک سرور یا کاربران دیگر منتقل نمی‌شود. از دستگاه عمومی استفاده نکن.</small>
         </div>
         <div class="row between">
           <button type="button" id="testConnBtn" class="btn-ghost">ذخیره و آزمایش اتصال</button>

@@ -149,16 +149,35 @@
   }
 
   function networkError(err) {
-    return new ApiError('ارتباط با سرور محلی (server.py) برقرار نشد.', {
-      hint: 'مطمئن شوید دستور «python server.py» در حال اجراست و پنجره‌ی ترمینال بسته نشده است.',
+    return new ApiError('ارتباط با سرور سایت برقرار نشد.', {
+      hint: 'اتصال اینترنت و در دسترس بودن سایت را بررسی کنید.',
       detail: String(err && err.message ? err.message : err),
       source: 'browser',
     });
   }
 
-  async function apiJson(path, options) {
+  const API_STORAGE = { url: 'hamid_api_base_url', key: 'hamid_api_key', timeout: 'hamid_api_timeout' };
+  function localApiConfig() {
+    return {
+      api_base_url: localStorage.getItem(API_STORAGE.url) || '',
+      api_key: localStorage.getItem(API_STORAGE.key) || '',
+      timeout_seconds: Number(localStorage.getItem(API_STORAGE.timeout) || 120),
+    };
+  }
+  function saveLocalApiConfig(cfg) {
+    localStorage.setItem(API_STORAGE.url, String(cfg.api_base_url || '').trim());
+    localStorage.setItem(API_STORAGE.key, String(cfg.api_key || '').trim());
+    localStorage.setItem(API_STORAGE.timeout, String(cfg.timeout_seconds || 120));
+  }
+  async function apiJson(path, payload = {}, signal) {
     let res;
-    try { res = await fetch(path, options); } catch (e) { throw networkError(e); }
+    const body = { ...localApiConfig(), ...payload };
+    try {
+      res = await fetch(path, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body), signal,
+      });
+    } catch (e) { throw networkError(e); }
     const text = await res.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch { /* not json */ }
@@ -167,10 +186,20 @@
   }
 
   const Api = {
-    getConfig: () => apiJson('/api/config'),
-    saveConfig: (body) => apiJson('/api/config', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    }),
+    getConfig: async () => {
+      const c = localApiConfig();
+      return { ...c, has_key: !!c.api_key, key_count: c.api_key ? 1 : 0, key_hints: c.api_key ? ['••••' + c.api_key.slice(-4)] : [] };
+    },
+    saveConfig: async (body) => {
+      const current = localApiConfig();
+      const next = {
+        api_base_url: body.api_base_url !== undefined ? body.api_base_url : current.api_base_url,
+        api_key: body.api_key !== undefined ? body.api_key : (body.clear_key ? '' : current.api_key),
+        timeout_seconds: body.timeout_seconds !== undefined ? body.timeout_seconds : current.timeout_seconds,
+      };
+      saveLocalApiConfig(next);
+      return Api.getConfig();
+    },
     health: () => apiJson('/api/health'),
     async models() {
       const data = await apiJson('/api/models');
@@ -180,7 +209,8 @@
     },
     chat(payload, signal) {
       return fetch('/api/chat', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal,
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...localApiConfig(), ...payload }), signal,
       });
     },
   };
@@ -987,9 +1017,7 @@
         li.append(label, code, del);
         list.appendChild(li);
       });
-      input.placeholder = cfg.key_count
-        ? `${nfInt.format(cfg.key_count)} از ${nfInt.format(cfg.max_keys)} کلید ذخیره شده؛ کلید جدید را اینجا بنویس`
-        : 'کلید (چند کلید را با فاصله/ویرگول/خط جدید جدا کنید)';
+      input.placeholder = cfg.key_count ? 'برای جایگزینی، کلید جدید را وارد کنید' : 'کلید API شخصی شما';
     },
 
     async addKey() {
@@ -998,17 +1026,21 @@
       if (!v) return Settings.showError('ابتدا کلید را در کادر بنویس.');
       Settings.showError('');
       try {
-        const cfg = await Api.saveConfig({ api_key: v });
+        const cfg = await Api.saveConfig({
+          api_base_url: document.getElementById('setApiUrl').value.trim(),
+          timeout_seconds: Number(document.getElementById('setTimeout').value || 120),
+          api_key: v,
+        });
         input.value = '';
         Settings.renderKeyHint(cfg);
-        Ui.toast(`اکنون ${nfInt.format(cfg.key_count)} کلید ذخیره شده است.`, 'ok');
+        Ui.toast('کلید فقط در مرورگر همین دستگاه ذخیره شد.', 'ok');
         checkHealth(); loadModels();
       } catch (e) { Settings.showError(e.message); }
     },
 
     async removeKey(i) {
       try {
-        const cfg = await Api.saveConfig({ remove_key_index: i });
+        const cfg = await Api.saveConfig({ clear_key: true });
         Settings.renderKeyHint(cfg);
         Ui.toast('کلید حذف شد.', 'ok');
         checkHealth();
@@ -1103,7 +1135,7 @@
       try {
         const cfg = await Api.saveConfig({ clear_key: true });
         Settings.renderKeyHint(cfg);
-        Ui.toast('همه‌ی کلیدها حذف شدند.', 'ok');
+        Ui.toast('کلید از این دستگاه حذف شد.', 'ok');
         checkHealth();
       } catch (e) { Settings.showError(e.message); }
     },
