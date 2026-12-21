@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d17">
+  <meta name="referrer" content="no-referrer">
+  <title>hamid ai api</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f8cff'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9 21l4-10 3 7 2-4 5 7' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="app">
+
+  <!-- نوار کناری -->
+  <aside id="sidebar" class="sidebar" aria-label="گفتگوها">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="22" height="22"><path d="M7 22l5-12 4 8 3-5 6 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <div class="brand-text">
+        <strong>hamid ai api</strong>
+        <span>AI Studio</span>
+      </div>
+      <button id="closeSidebarBtn" class="icon-btn only-mobile" type="button" aria-label="بستن منو">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <button id="newChatBtn" class="btn-primary new-chat" type="button">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      گفتگوی جدید
+    </button>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="searchInput" type="search" placeholder="جستجو در گفتگوها…" autocomplete="off" aria-label="جستجو در گفتگوها">
+    </div>
+
+    <nav id="convList" class="conv-list" aria-label="فهرست گفتگوها"></nav>
+
+    <div class="sidebar-footer">
+      <button id="settingsBtn" class="side-btn" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        تنظیمات
+      </button>
+      <button id="clearAllBtn" class="side-btn danger" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+        پاک کردن تاریخچه
+      </button>
+    </div>
+  </aside>
+  <div id="backdrop" class="backdrop"></div>
+
+  <!-- بخش اصلی -->
+  <main class="main">
+    <header class="topbar">
+      <button id="menuBtn" class="icon-btn only-mobile" type="button" aria-label="باز کردن منو">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+
+      <div class="model-picker">
+        <label for="modelSelect" class="sr-only">مدل</label>
+        <select id="modelSelect" title="انتخاب مدل"></select>
+        <button id="refreshModelsBtn" class="icon-btn" type="button" title="به‌روزرسانی فهرست مدل‌ها" aria-label="به‌روزرسانی فهرست مدل‌ها">
+          <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+        </button>
+      </div>
+
+      <div id="statusPill" class="status checking" title="در حال بررسی اتصال…" role="status">
+        <span class="dot"></span><span id="statusText">در حال بررسی…</span>
+      </div>
+
+      <button id="settingsTopBtn" class="icon-btn" type="button" title="تنظیمات" aria-label="تنظیمات">
+        <svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      </button>
+    </header>
+
+    <section id="chatArea" class="chat-area">
+      <div id="welcome" class="welcome">
+        <div class="hero-orb" aria-hidden="true"></div>
+        <h1>سلام! چطور می‌توانم کمکت کنم؟</h1>
+        <p>دستیار هوش مصنوعی شخصی تو؛ متصل به FreeLLMAPI روی همین سیستم.</p>
+        <div id="suggestions" class="suggestions"></div>
+      </div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+    </section>
+
+    <footer class="composer-wrap">
+      <button id="scrollBottomBtn" class="scroll-bottom" type="button" aria-label="رفتن به پایین" hidden>
+        <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <form id="composer" class="composer" autocomplete="off">
+        <textarea id="input" rows="1" placeholder="پیامت را بنویس…" aria-label="پیام" dir="auto"></textarea>
+        <button id="sendBtn" class="send-btn" type="submit" aria-label="ارسال" title="ارسال (Enter)">
+          <svg class="ico-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          <svg class="ico-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>
+        </button>
+      </form>
+      <div class="hint">Enter = ارسال &nbsp;•&nbsp; Shift+Enter = خط جدید</div>
+    </footer>
+  </main>
+</div>
+
+<!-- تنظیمات -->
+<dialog id="settingsDialog" class="dialog">
+  <form method="dialog" id="settingsForm" class="dialog-card" autocomplete="off">
+    <header class="dialog-head">
+      <h2>تنظیمات</h2>
+      <button type="button" class="icon-btn" data-close aria-label="بستن">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="dialog-body">
+      <section class="group">
+        <h3>اتصال به FreeLLMAPI</h3>
+        <label class="field">
+          <span>آدرس API</span>
+          <input id="setApiUrl" type="text" dir="ltr" spellcheck="false" placeholder="http://127.0.0.1:31415/v1">
+          <small>مسیر چت: <code dir="ltr">/chat/completions</code> به‌صورت خودکار به انتهای آدرس اضافه می‌شود.</small>
+        </label>
+        <div class="field">
+          <span>کلیدهای API (تا ۱۰ کلید)</span>
+          <ul id="keyList" class="key-list"></ul>
+          <div class="row">
+            <input id="setApiKey" type="password" dir="ltr" spellcheck="false" placeholder="کلید جدید (چند کلید را با فاصله/ویرگول/خط جدید جدا کنید)" autocomplete="new-password">
+            <button type="button" id="addKeyBtn" class="btn-ghost">افزودن</button>
+            <button type="button" id="clearKeyBtn" class="btn-ghost danger">حذف همه</button>
+          </div>
+          <small id="keyHint">کلیدها فقط در سرور (config.json) ذخیره می‌شوند. درخواست‌ها به‌صورت چرخشی بین کلیدها پخش می‌شود و اگر کلیدی خطای ۴۰۱/۴۰۳/۴۲۹ داد، خودکار کلید بعدی امتحان می‌شود.</small>
+        </div>
+        <div class="row between">
+          <button type="button" id="testConnBtn" class="btn-ghost">ذخیره و آزمایش اتصال</button>
+          <span id="testResult" class="test-result" role="status"></span>
+        </div>
+      </section>
+
+      <section class="group">
+        <h3>رفتار هوش مصنوعی</h3>
+        <label class="field">
+          <span>System Prompt</span>
+          <textarea id="setSystem" rows="4" placeholder="مثلاً: تو یک دستیار دقیق و مختصر هستی."></textarea>
+        </label>
+        <div class="grid2">
+          <label class="field">
+            <span>زبان پاسخ</span>
+            <select id="setLanguage">
+              <option value="auto">خودکار (هم‌زبان با پیام)</option>
+              <option value="fa">فارسی</option>
+              <option value="en">English</option>
+              <option value="ar">العربية</option>
+              <option value="tr">Türkçe</option>
+              <option value="de">Deutsch</option>
+              <option value="fr">Français</option>
+              <option value="es">Español</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>دمای مدل (Temperature)</span>
+            <input id="setTemp" type="number" min="0" max="2" step="0.1" placeholder="پیش‌فرض سرور">
+          </label>
+          <label class="field">
+            <span>حداکثر پیام‌های تاریخچه در هر درخواست</span>
+            <input id="setHistory" type="number" min="1" max="200" step="1">
+          </label>
+          <label class="field">
+            <span>مهلت پاسخ (ثانیه)</span>
+            <input id="setTimeout" type="number" min="5" max="600" step="5">
+          </label>
+        </div>
+        <label class="check">
+          <input id="setStream" type="checkbox">
+          <span>نمایش زنده‌ی پاسخ (Streaming)</span>
+        </label>
+      </section>
+
+      <section class="group">
+        <h3>داده‌ها</h3>
+        <div class="row wrap">
+          <button type="button" id="exportBtn" class="btn-ghost">خروجی گرفتن از گفتگوها</button>
+          <button type="button" id="importBtn" class="btn-ghost">وارد کردن گفتگوها</button>
+          <button type="button" id="resetSettingsBtn" class="btn-ghost">بازنشانی تنظیمات</button>
+          <button type="button" id="clearAllBtn2" class="btn-ghost danger">پاک کردن همه‌ی گفتگوها</button>
+        </div>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+        <small>گفتگوها فقط در مرورگر همین دستگاه (localStorage) ذخیره می‌شوند.</small>
+      </section>
+
+      <p id="settingsError" class="form-error" role="alert" hidden></p>
+    </div>
+
+    <footer class="dialog-foot">
+      <button type="button" class="btn-ghost" data-close>انصراف</button>
+      <button type="submit" id="saveSettingsBtn" class="btn-primary">ذخیره</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- تأیید -->
+<dialog id="confirmDialog" class="dialog small">
+  <form method="dialog" class="dialog-card">
+    <div class="dialog-body">
+      <h3 id="confirmTitle">مطمئنی؟</h3>
+      <p id="confirmText"></p>
+    </div>
+    <footer class="dialog-foot">
+      <button type="button" class="btn-ghost" id="confirmNo">انصراف</button>
+      <button type="button" class="btn-primary danger-fill" id="confirmYes">تأیید</button>
+    </footer>
+  </form>
+</dialog>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
